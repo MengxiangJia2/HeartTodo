@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HeartTodo · 高效沟通增强软件</title>
+<style>
+  :root{
+    --coral:#E8563F;        /* Logo 主色：珊瑚红 */
+    --coral-deep:#D2452F;
+    --orange:#F08A4B;       /* Logo 渐变橙 */
+    --sage:#7FA886;         /* 自然绿 */
+    --sky:#6C9BC5;
+    --ink:#2E2A26;
+    --ink-2:#8A827B;
+    --rose:#D66E8C;         /* 自身：玫瑰粉 */
+    --cream:#FDFBF6;        /* 清新暖白 */
+    --card:#FFFFFF;
+    --line:#F0E9E0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:var(--cream); color:var(--ink); overflow-x:hidden;
+  }
+
+  /* ================= 顶部导航 ================= */
+  .nav{
+    position:fixed; inset:0 0 auto 0; z-index:100; height:68px;
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    padding:0 clamp(16px,4vw,44px);
+    background:rgba(253,251,246,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(240,233,224,.7);
+  }
+  .nav .spacer{display:flex; align-items:center; gap:10px}
+  .nav .mini-logo{width:34px; height:34px; border-radius:9px; box-shadow:0 3px 10px rgba(232,86,63,.18)}
+  .brand{font-size:clamp(20px,2.6vw,26px); font-weight:800; letter-spacing:1px; text-align:center}
+  .brand em{font-style:normal; color:var(--coral)}
+  .nav .links{justify-self:end; display:flex; gap:clamp(10px,2vw,26px)}
+  .nav .links a{
+    color:var(--ink-2); text-decoration:none; font-size:14px; font-weight:600; letter-spacing:1px;
+    padding:8px 4px; position:relative; transition:color .2s;
+  }
+  .nav .links a::after{
+    content:""; position:absolute; left:0; right:100%; bottom:2px; height:2.5px;
+    background:var(--coral); border-radius:2px; transition:right .25s ease;
+  }
+  .nav .links a:hover{color:var(--coral)}
+  .nav .links a:hover::after{right:0}
+
+  /* ================= 第一屏 ================= */
+  .hero{
+    min-height:100vh; position:relative; display:flex; align-items:center; justify-content:center;
+    padding:96px 16px 40px;
+    background:
+      radial-gradient(560px 420px at 12% 18%, rgba(240,138,75,.10), transparent 65%),
+      radial-gradient(620px 460px at 88% 78%, rgba(127,168,134,.12), transparent 65%),
+      radial-gradient(480px 380px at 82% 12%, rgba(232,86,63,.07), transparent 65%),
+      var(--cream);
+  }
+  .hero-field{position:relative; width:min(1150px,96vw); height:min(74vh,660px); min-height:520px}
+
+  /* 中心 Logo */
+  .logo-wrap{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:clamp(160px,21vw,232px); cursor:pointer; z-index:10;
+    display:flex; flex-direction:column; align-items:center;
+    transition:transform .3s cubic-bezier(.34,1.4,.5,1);
+  }
+  .logo-wrap:hover{transform:translate(-50%,-50%) scale(1.045)}
+  .logo-wrap::before{ /* 呼吸光晕 */
+    content:""; position:absolute; inset:-16%; border-radius:32%;
+    background:radial-gradient(circle, rgba(232,86,63,.16), transparent 68%);
+    animation:breathe 3.2s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+  .logo-wrap img{
+    position:relative; width:100%; display:block; border-radius:24%;
+    box-shadow:0 24px 60px rgba(232,86,63,.24), 0 6px 18px rgba(46,42,38,.10);
+    animation:logoBreath 3.2s ease-in-out infinite;
+  }
+  @keyframes logoBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  .logo-wrap .hold-tip{
+    position:absolute; left:50%; bottom:-38px; transform:translateX(-50%);
+    white-space:nowrap; font-size:12px; letter-spacing:2px; color:var(--ink-2);
+    opacity:.85;
+  }
+
+  /* 预测气泡（悬停 Logo 触发，位于 Logo 斜上方两侧，对齐爱心两角） */
+  .pred{
+    position:absolute; bottom:84%; z-index:12; max-width:230px; width:max-content;
+    padding:13px 19px; border-radius:22px; color:#fff; cursor:pointer;
+    background:linear-gradient(135deg, var(--orange), var(--coral));
+    box-shadow:0 14px 34px rgba(232,86,63,.30);
+    opacity:0; pointer-events:none; transition:all .34s cubic-bezier(.3,1.35,.45,1);
+  }
+  .pred .p-tag{display:block; font-size:10.5px; letter-spacing:2px; opacity:.85; margin-bottom:4px}
+  .pred .p-text{font-size:clamp(14px,1.5vw,16.5px); font-weight:800; line-height:1.5; letter-spacing:.5px}
+  .pred.left{right:56%; transform-origin:85% 100%; transform:translate(10px,14px) scale(.5)}
+  .pred.right{left:56%; transform-origin:15% 100%; transform:translate(-10px,14px) scale(.5)}
+  .pred::after{content:""; position:absolute; bottom:-6px; width:14px; height:14px; background:inherit; transform:rotate(45deg)}
+  .pred.left::after{right:20px}
+  .pred.right::after{left:20px}
+  .logo-wrap:hover .pred, .pred.show{opacity:1; pointer-events:auto; transform:translate(0,0) scale(1)}
+  .pred:active{transform:scale(.96)}
+
+  /* 环境气泡槽位：同类气泡在槽位内持续轮换（一个全显 · 一个渐显 · 一个渐隐） */
+  .slot{position:absolute; z-index:8; width:196px; height:118px}
+  .slot[data-cat="sound"] {color:var(--coral)}
+  .slot[data-cat="dialog"]{color:var(--orange)}
+  .slot[data-cat="device"]{color:var(--sage)}
+  .slot[data-cat="time"]  {color:var(--sky)}
+  .slot[data-cat="self"]  {color:var(--rose)}
+  .s-sound {left:5%;  top:16%;    animation:slotBob 6.2s ease-in-out infinite}
+  .s-dialog{right:5%; top:14%;    animation:slotBob 5.6s ease-in-out .8s infinite}
+  .s-self  {left:calc(50% - 98px); top:2.5%; animation:slotBob 6.8s ease-in-out .4s infinite}
+  .s-device{left:5%;  bottom:13%; animation:slotBob 5.2s ease-in-out 1.4s infinite}
+  .s-time  {right:5%; bottom:11%; animation:slotBob 6s ease-in-out 2s infinite}
+  @keyframes slotBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+  .ctx{
+    position:absolute; cursor:pointer; user-select:none; color:inherit;
+    background:var(--card); border:2px solid var(--line); border-radius:20px;
+    padding:12px 18px; min-width:150px;
+    box-shadow:0 10px 26px rgba(46,42,38,.06);
+    animation:ctxCycle var(--dur,12s) linear infinite;
+    will-change:opacity, transform;
+  }
+  .ctx .c-tag{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:800; letter-spacing:2px; margin-bottom:4px;
+  }
+  .ctx .c-tag::before{content:""; width:8px; height:8px; border-radius:50%; background:currentColor}
+  .ctx .c-val{font-size:14px; color:var(--ink); font-weight:600; letter-spacing:.5px}
+  .ctx:nth-child(1){left:0;    top:0}
+  .ctx:nth-child(2){left:32px; top:-32px}
+  .ctx:nth-child(3){left:-20px;top:34px}
+  /* 3 气泡槽位：相位各错开 1/3 周期 */
+  .s-sound .ctx{--dur:12s}
+  .s-sound .ctx:nth-child(2){animation-delay:-4s}
+  .s-sound .ctx:nth-child(3){animation-delay:-8s}
+  .s-self .ctx{--dur:13s}
+  .s-self .ctx:nth-child(2){animation-delay:-4.33s}
+  .s-self .ctx:nth-child(3){animation-delay:-8.67s}
+  .s-time .ctx{--dur:14s}
+  .s-time .ctx:nth-child(2){animation-delay:-4.67s}
+  .s-time .ctx:nth-child(3){animation-delay:-9.33s}
+  /* 2 气泡槽位：相位错开 1/2 周期 */
+  .s-dialog .ctx{--dur:10s}
+  .s-dialog .ctx:nth-child(2){animation-delay:-5s}
+  .s-device .ctx{--dur:11s}
+  .s-device .ctx:nth-child(2){animation-delay:-5.5s}
+  @keyframes ctxCycle{
+    0%  {opacity:0; transform:translateY(12px);  z-index:1}
+    33% {opacity:1; transform:translateY(0);     z-index:3}
+    66% {opacity:1; transform:translateY(0);     z-index:3}
+    100%{opacity:0; transform:translateY(-12px); z-index:1}
+  }
+  .ctx:hover{box-shadow:0 16px 34px rgba(46,42,38,.12)}
+  /* 点选后：暂停该槽位轮换，选中气泡强制完整显示 */
+  .slot.hold .ctx{animation-play-state:paused}
+  .slot.hold .ctx.on{opacity:1 !important; transform:translateY(0) !important; z-index:4}
+  .ctx.on{
+    border-color:currentColor;
+    box-shadow:0 14px 34px rgba(232,86,63,.16), inset 0 0 0 1px currentColor;
+    background:linear-gradient(180deg,#fff, rgba(255,255,255,.86));
+  }
+  .ctx.on::after{
+    content:"✓"; position:absolute; top:-10px; right:-10px; width:24px; height:24px;
+    background:currentColor; color:#fff; border-radius:50%; font-size:13px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(46,42,38,.2);
+  }
+
+  /* 提示行 */
+  .hero-hint{
+    position:absolute; left:50%; bottom:2%; transform:translateX(-50%); z-index:8;
+    display:flex; align-items:center; gap:10px; white-space:nowrap;
+    font-size:13px; color:var(--ink-2); letter-spacing:1px;
+    background:rgba(255,255,255,.75); border:1px solid var(--line); border-radius:999px;
+    padding:9px 20px; backdrop-filter:blur(6px);
+  }
+  .hero-hint i{width:8px; height:8px; border-radius:50%; background:#D8D2CA; font-style:normal; flex-shrink:0}
+  .hero-hint.live i{background:var(--coral); box-shadow:0 0 0 4px rgba(232,86,63,.15)}
+  .hero-hint b{color:var(--ink)}
+
+  .scroll-cue{
+    position:absolute; left:50%; bottom:-46px; transform:translateX(-50%);
+    color:var(--ink-2); font-size:11px; letter-spacing:3px; animation:cue 1.8s ease-in-out infinite;
+  }
+  @keyframes cue{0%,100%{transform:translate(-50%,0);opacity:.5}50%{transform:translate(-50%,8px);opacity:1}}
+
+  /* ================= 信息区 ================= */
+  section{max-width:1080px; margin:0 auto; padding:96px clamp(18px,4vw,40px)}
+  .sec-head{text-align:center; margin-bottom:52px}
+  .sec-head .kicker{font-size:12px; letter-spacing:4px; color:var(--coral); font-weight:800}
+  .sec-head h2{font-size:clamp(24px,3.4vw,34px); font-weight:800; letter-spacing:1px; margin-top:10px}
+  .sec-head p{margin-top:12px; color:var(--ink-2); font-size:14.5px; line-height:1.9; max-width:560px; margin-left:auto; margin-right:auto}
+
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:22px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:24px; padding:30px 26px;
+    transition:transform .25s, box-shadow .25s;
+  }
+  .card:hover{transform:translateY(-6px); box-shadow:0 20px 44px rgba(46,42,38,.08)}
+  .card .ico{
+    width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:16px; background:linear-gradient(135deg, rgba(240,138,75,.14), rgba(232,86,63,.14));
+  }
+  .card .ico svg{width:24px; height:24px; stroke:var(--coral); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .card h3{font-size:17px; font-weight:800; letter-spacing:1px; margin-bottom:8px}
+  .card p{font-size:13.5px; color:var(--ink-2); line-height:1.9}
+
+  /* 核心交互步骤 */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; counter-reset:st}
+  .step{
+    position:relative; background:var(--card); border:1px solid var(--line); border-radius:24px;
+    padding:34px 26px 28px; counter-increment:st; overflow:hidden;
+  }
+  .step::before{
+    content:"0" counter(st); position:absolute; top:14px; right:20px;
+    font-size:44px; font-weight:800; color:rgba(232,86,63,.10); letter-spacing:-2px;
+  }
+  .step h3{font-size:16.5px; font-weight:800; letter-spacing:1px; margin-bottom:10px; color:var(--coral)}
+  .step p{font-size:13.5px; color:var(--ink-2); line-height:1.9}
+  .step .bar{position:absolute; left:0; top:0; bottom:0; width:5px; background:linear-gradient(180deg,var(--orange),var(--coral))}
+
+  /* 页脚 */
+  footer{
+    border-top:1px solid var(--line); padding:36px 20px 44px; text-align:center;
+    color:var(--ink-2); font-size:12.5px; letter-spacing:1px; line-height:2.1;
+    background:linear-gradient(180deg, var(--cream), #F7F3EC);
+  }
+  footer .f-brand{font-size:17px; font-weight:800; color:var(--ink); letter-spacing:1px}
+  footer .f-brand em{font-style:normal; color:var(--coral)}
+
+  /* 提示 toast */
+  .toast{
+    position:fixed; left:50%; bottom:34px; transform:translate(-50%,20px); z-index:200;
+    background:var(--ink); color:#fff; font-size:13.5px; font-weight:600; letter-spacing:1px;
+    padding:12px 24px; border-radius:999px; opacity:0; transition:all .3s ease; pointer-events:none;
+    max-width:86vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .toast.coral{background:var(--coral)}
+
+  /* ================= 自适应 ================= */
+  @media (max-width:860px){
+    .hero{padding-top:86px}
+    .hero-field{height:auto; min-height:0; display:flex; flex-direction:column; align-items:center; gap:26px; padding-bottom:66px}
+    .logo-wrap{position:relative; left:auto; top:auto; transform:none; margin-top:8px}
+    .logo-wrap:hover{transform:scale(1.04)}
+    .logo-wrap .hold-tip{bottom:-30px}
+    .pred{
+      position:relative; inset:auto; width:max-content; max-width:82vw; text-align:center;
+      max-height:0; opacity:0; margin-top:0; padding-top:0; padding-bottom:0; overflow:hidden;
+      transition:max-height .35s ease, opacity .3s ease, margin .3s ease, padding .3s ease;
+    }
+    .pred::after{display:none}
+    .pred.left, .pred.right{left:auto; right:auto; top:auto; bottom:auto}
+    .logo-wrap:hover .pred, .pred.show{
+      max-height:160px; opacity:1; margin-top:14px; padding-top:14px; padding-bottom:14px;
+    }
+    .slot{position:relative; inset:auto; width:calc(50% - 8px); height:126px; flex-shrink:0}
+    .ctx{min-width:0; width:136px; padding:10px 12px}
+    .ctx .c-val{font-size:13px}
+    .ctx:nth-child(2){left:12px; top:-16px}
+    .ctx:nth-child(3){left:-8px; top:18px}
+    .ctx-grid{display:flex; flex-wrap:wrap; gap:16px; justify-content:center; width:100%}
+    .hero-hint{position:absolute; bottom:6px}
+    .scroll-cue{display:none}
+    .cards,.steps{grid-template-columns:1fr}
+    .nav .mini-logo{display:none}
+    .nav .links{gap:12px}
+    .nav .links a{font-size:12px; white-space:nowrap; padding:8px 2px}
+    .logo-wrap{margin-bottom:34px}
+  }
+  @media (min-width:861px){
+    .ctx-grid{display:contents}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 顶部导航 ============ -->
+<nav class="nav">
+  <div class="spacer"><img class="mini-logo" src="logo.png" alt="HeartTodo Logo"></div>
+  <div class="brand">Heart<em>Todo</em></div>
+  <div class="links">
+    <a href="#about">软件简介</a>
+    <a href="#interaction">核心交互</a>
+    <a href="#privacy">隐私安全</a>
+  </div>
+</nav>
+
+<!-- ============ 第一屏：Logo + 环境气泡 + 预测 ============ -->
+<header class="hero" id="hero">
+  <div class="hero-field" id="field">
+
+    <!-- 中心 Logo（悬停触发预测） -->
+    <div class="logo-wrap" id="logoWrap" title="悬停 / 点按触发预测">
+      <img src="logo.png" alt="HeartTodo 主按钮">
+      <!-- 预测气泡 -->
+      <div class="pred left" id="predLeft" role="button">
+        <span class="p-tag">预测 A · 高置信</span>
+        <span class="p-text" id="predTextA">我觉得有点疼。</span>
+      </div>
+      <div class="pred right" id="predRight" role="button">
+        <span class="p-tag">预测 B</span>
+        <span class="p-text" id="predTextB">我想调整一下姿势。</span>
+      </div>
+      <span class="hold-tip" id="holdTip">悬停 Logo · 触发预测</span>
+    </div>
+
+    <!-- 环境信息气泡（同类在槽位内轮换显现） -->
+    <div class="ctx-grid" id="ctxGrid">
+      <div class="slot s-sound" data-cat="sound">
+        <div class="ctx" data-key="sound_steps">
+          <span class="c-tag">声音</span>
+          <div class="c-val">护士脚步声</div>
+        </div>
+        <div class="ctx" data-key="sound_alarm">
+          <span class="c-tag">声音</span>
+          <div class="c-val">仪器报警声</div>
+        </div>
+        <div class="ctx" data-key="sound_family">
+          <span class="c-tag">声音</span>
+          <div class="c-val">家属说话声</div>
+        </div>
+      </div>
+      <div class="slot s-dialog" data-cat="dialog">
+        <div class="ctx" data-key="dialog_water">
+          <span class="c-tag">对话</span>
+          <div class="c-val">刚才问：要喝水吗？</div>
+        </div>
+        <div class="ctx" data-key="dialog_doctor">
+          <span class="c-tag">对话</span>
+          <div class="c-val">医生问：感觉好点没？</div>
+        </div>
+      </div>
+      <div class="slot s-device" data-cat="device">
+        <div class="ctx" data-key="device_drip">
+          <span class="c-tag">设备信息</span>
+          <div class="c-val">输液剩余 20 分钟</div>
+        </div>
+        <div class="ctx" data-key="device_monitor">
+          <span class="c-tag">设备信息</span>
+          <div class="c-val">监护仪 · 心率 82</div>
+        </div>
+      </div>
+      <div class="slot s-time" data-cat="time">
+        <div class="ctx" data-key="time_lunch">
+          <span class="c-tag">时间</span>
+          <div class="c-val">午饭时间 · 12:05</div>
+        </div>
+        <div class="ctx" data-key="time_night">
+          <span class="c-tag">时间</span>
+          <div class="c-val">深夜 · 02:30</div>
+        </div>
+        <div class="ctx" data-key="time_visit">
+          <span class="c-tag">时间</span>
+          <div class="c-val">下午探视时间</div>
+        </div>
+      </div>
+      <div class="slot s-self" data-cat="self">
+        <div class="ctx" data-key="self_pain">
+          <span class="c-tag">自身</span>
+          <div class="c-val">有点疼</div>
+        </div>
+        <div class="ctx" data-key="self_dizzy">
+          <span class="c-tag">自身</span>
+          <div class="c-val">有点头晕</div>
+        </div>
+        <div class="ctx" data-key="self_chest">
+          <span class="c-tag">自身</span>
+          <div class="c-val">胸口发闷</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 状态提示 -->
+    <div class="hero-hint" id="hint">
+      <i></i><span>点选气泡设定上下文 · 悬停中心 Logo 查看预测</span>
+    </div>
+    <div class="scroll-cue">SCROLL ▾</div>
+  </div>
+</header>
+
+<!-- ============ 软件简介 ============ -->
+<section id="about">
+  <div class="sec-head">
+    <div class="kicker">ABOUT</div>
+    <h2>软件简介</h2>
+    <p>HeartTodo 是一款为后天失声人群设计的「零输入」主动式沟通系统。无需打字，无需翻菜单——感知环境，理解意图，一键发声。</p>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C.6 8 2.4 4.5 6 4.5c2.2 0 3.6 1.2 6 3.8 2.4-2.6 3.8-3.8 6-3.8 3.6 0 5.4 3.5 3.5 7.5C19 16.4 12 21 12 21z"/></svg></div>
+      <h3>零输入沟通</h3>
+      <p>彻底摒弃键盘与复杂菜单。点选一个环境气泡，或按住中心按钮，系统即理解你想说什么，从「产生念头」到「发出声音」只需毫秒。</p>
+    </div>
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+      <h3>环境动态预测</h3>
+      <p>融合声音、时间、设备状态与对话历史，实时生成 2 条最可能的完整句子。输液将尽、护士走近、到了饭点——它都懂。</p>
+    </div>
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 14l6-6 4 4 6-6"/><path d="M20 12V6h-6"/></svg></div>
+      <h3>直觉滑动发声</h3>
+      <p>符合人体工学的扇形滑动手势：手指滑向哪里，就读出哪里。卧床、手持、单手操作，都自然跟手。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 核心交互 ============ -->
+<section id="interaction">
+  <div class="sec-head">
+    <div class="kicker">INTERACTION</div>
+    <h2>核心交互 · 三步发声</h2>
+    <p>环境感知 → 长按锚定 → 滑动发声，构成 HeartTodo 的交互闭环。</p>
+  </div>
+  <div class="steps">
+    <div class="step"><span class="bar"></span><h3>环境感知</h3><p>麦克风、时间、位置与设备状态持续融合，顶部气泡实时更新。点选任意气泡，即设为本次预测的强上下文。</p></div>
+    <div class="step"><span class="bar"></span><h3>长按锚定</h3><p>按住中心心形按钮，预测引擎 200ms 内生成两条候选句，左右扇形自按钮后方自然生长展开。</p></div>
+    <div class="step"><span class="bar"></span><h3>滑动发声</h3><p>手指滑入哪侧扇形，松手即朗读哪句；滑回中心则取消。30° 角度阈值与边缘取消机制，全面防误触。</p></div>
+  </div>
+</section>
+
+<!-- ============ 隐私安全 ============ -->
+<section id="privacy">
+  <div class="sec-head">
+    <div class="kicker">PRIVACY</div>
+    <h2>隐私安全</h2>
+    <p>所有环境声音分析与对话记录均在本地端侧处理，不上传云端。病房里的每一句话，只属于你自己。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="f-brand">Heart<em>Todo</em></div>
+  <div>高效沟通增强软件（AAC） · 让每一次表达都不费力</div>
+  <div>响应延迟 &lt; 200ms · WCAG AAA 对比度 · 数据本地端侧处理</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 预测语料：每个气泡独立上下文 → 两条候选句 */
+  var PREDS = {
+    none:           { ctx:"默认 · 身体不适",     a:"我觉得有点疼。",       b:"我想调整一下姿势。" },
+    sound_steps:    { ctx:"声音 · 护士脚步声",   a:"是的，我需要帮助。",   b:"不，我没事，谢谢。" },
+    sound_alarm:    { ctx:"声音 · 仪器报警声",   a:"机器响了，请帮我看看。", b:"请帮我叫一下护士。" },
+    sound_family:   { ctx:"声音 · 家属说话声",   a:"我很好，别担心。",     b:"我想和他们说说话。" },
+    dialog_water:   { ctx:"对话 · 要喝水吗",     a:"是的，我想喝水。",     b:"不用了，谢谢。" },
+    dialog_doctor:  { ctx:"对话 · 医生问询",     a:"好多了，谢谢医生。",   b:"还是不太舒服。" },
+    device_drip:    { ctx:"设备 · 输液将结束",   a:"输液快结束了，请换药。", b:"帮我看看输液管。" },
+    device_monitor: { ctx:"设备 · 监护仪心率",   a:"我有点心慌，帮我看看。", b:"监护仪的数字正常吗？" },
+    time_lunch:     { ctx:"时间 · 午饭时间",     a:"我现在想吃午饭了。",   b:"我想先休息一会儿。" },
+    time_night:     { ctx:"时间 · 深夜",         a:"我睡不着，有点难受。", b:"帮我把灯光调暗一点。" },
+    time_visit:     { ctx:"时间 · 下午探视",     a:"我想见一见家人。",     b:"我想安静休息一下。" },
+    self_pain:      { ctx:"自身 · 有点疼",       a:"我觉得有点疼。",       b:"疼得厉害，请叫护士。" },
+    self_dizzy:     { ctx:"自身 · 有点头晕",     a:"我有点头晕。",         b:"我想躺下来休息。" },
+    self_chest:     { ctx:"自身 · 胸口发闷",     a:"我胸口有点闷。",       b:"帮我量一下血压。" }
+  };
+
+  var grid     = document.getElementById("ctxGrid");
+  var logoWrap = document.getElementById("logoWrap");
+  var predL    = document.getElementById("predLeft");
+  var predR    = document.getElementById("predRight");
+  var txtA     = document.getElementById("predTextA");
+  var txtB     = document.getElementById("predTextB");
+  var hint     = document.getElementById("hint");
+  var holdTip  = document.getElementById("holdTip");
+  var toast    = document.getElementById("toast");
+
+  var selectedKey = "none";
+  var toastTimer = null;
+
+  /* ---------- 点选环境气泡 ---------- */
+  grid.addEventListener("click", function(e){
+    var c = e.target.closest(".ctx");
+    if(!c) return;
+    var all = grid.querySelectorAll(".ctx");
+    var slots = grid.querySelectorAll(".slot");
+    var slot = c.closest(".slot");
+    if(c.classList.contains("on")){
+      c.classList.remove("on");
+      slot.classList.remove("hold");
+      selectedKey = "none";
+    } else {
+      for(var i=0;i<all.length;i++) all[i].classList.remove("on");
+      for(var j=0;j<slots.length;j++) slots[j].classList.remove("hold");
+      c.classList.add("on");
+      slot.classList.add("hold");
+      selectedKey = c.dataset.key;
+    }
+
+    var p = PREDS[selectedKey];
+    txtA.textContent = p.a;
+    txtB.textContent = p.b;
+    hint.classList.toggle("live", selectedKey !== "none");
+    hint.querySelector("span").innerHTML =
+      selectedKey === "none"
+        ? "点选气泡设定上下文 · 悬停中心 Logo 查看预测"
+        : "当前上下文：<b>" + p.ctx + "</b> · 悬停 Logo 查看预测";
+    if(navigator.vibrate) navigator.vibrate(10);
+  });
+
+  /* ---------- 触屏设备：点按 Logo 切换预测显示 ---------- */
+  var isTouch = window.matchMedia("(hover: none)").matches;
+  if(isTouch){
+    holdTip.textContent = "点按 Logo · 触发预测";
+    logoWrap.addEventListener("click", function(){
+      var showing = predL.classList.contains("show");
+      predL.classList.toggle("show", !showing);
+      predR.classList.toggle("show", !showing);
+    });
+  }
+
+  /* ---------- 点击预测气泡 → TTS 朗读 ---------- */
+  function speak(el, text){
+    showToast("已发声：“" + text + "”", true);
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN"; u.rate = 0.95;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(_){}
+  }
+  predL.addEventListener("click", function(){ speak(predL, txtA.textContent); });
+  predR.addEventListener("click", function(){ speak(predR, txtB.textContent); });
+
+  /* ?show=pred：静态展示预测触发态（供评审 / 截图） */
+  if(/show=pred/.test(location.search)){
+    predL.classList.add("show");
+    predR.classList.add("show");
+  }
+
+  /* ?ctx=气泡key：预选中指定上下文（供分享 / 验证） */
+  var m = location.search.match(/ctx=([a-z_]+)/);
+  if(m && PREDS[m[1]] && m[1] !== "none"){
+    var target = grid.querySelector('[data-key="' + m[1] + '"]');
+    if(target) target.click();
+  }
+
+  function showToast(msg, coral){
+    toast.textContent = msg;
+    toast.classList.toggle("coral", !!coral);
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2200);
+  }
+})();
+</script>
+</body>
+</html>
